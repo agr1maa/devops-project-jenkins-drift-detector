@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+
+  # ── Main app ──────────────────────────────────────────────────────
+  drift-detector:
+    build: .
+    container_name: jenkins-drift-detector
+    ports:
+      - "5000:5000"
+    environment:
+      - JENKINS_MOCK=${JENKINS_MOCK:-true}
+      - JENKINS_URL=${JENKINS_URL:-http://jenkins:8080}
+      - JENKINS_USER=${JENKINS_USER:-}
+      - JENKINS_TOKEN=${JENKINS_TOKEN:-}
+      - MIN_ALERT_SEVERITY=${MIN_ALERT_SEVERITY:-LOW}
+      - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL:-}
+    volumes:
+      - drift_baselines:/app/baselines
+      - drift_logs:/app/logs
+    restart: unless-stopped
+
+  # ── Optional: real Jenkins (start with: docker-compose --profile live up) ──
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: jenkins
+    ports:
+      - "8080:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+    profiles: [live]
+    restart: unless-stopped
+
+volumes:
+  drift_baselines:
+  drift_logs:
+  jenkins_home:

@@ -1,0 +1,4 @@
+# Jenkins Drift Detector — dependencies
+# Install: pip install -r requirements.txt
+
+flask>=3.0.0
